@@ -71,15 +71,7 @@ public class UnitRuleGroup extends CompositeRule {
 
     @Override
     public boolean evaluate(Facts facts) {
-        /*if (!rules.isEmpty()) {
-            for (Rule rule : rules) {
-                if (!rule.evaluate(facts)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return false;*/
+
         if (rules.isEmpty()) {
             return false;                  //replace
         }
@@ -99,7 +91,6 @@ public class UnitRuleGroup extends CompositeRule {
         return true;
 
     }
-
     @Override
     public void execute(Facts facts) throws Exception {
         for (Rule rule : rules) {

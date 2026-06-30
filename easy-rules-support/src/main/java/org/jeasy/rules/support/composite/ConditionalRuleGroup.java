@@ -136,17 +136,17 @@ public class ConditionalRuleGroup extends CompositeRule {
     @Override
     public void execute(Facts facts) throws Exception {
         conditionalRule.execute(facts);
-        for (Rule rule : sort(successfulEvaluations)) {
+        /*for (Rule rule : sort(successfulEvaluations)) {
             rule.execute(facts);
-        }
+        }*/
     }
     private void executeSuccessfulRules(Facts facts) throws Exception {
 
-        /*for (Rule rule : sort(successfulEvaluations)) {   //add method
+        for (Rule rule : sort(successfulEvaluations)) {   //add method
 
             rule.execute(facts);
 
-        }*/
+        }
         executeSuccessfulRules(facts);    //replace
     }
     private void validateHighestPriority(List<Rule> sortedRules) {
