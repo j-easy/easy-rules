@@ -94,18 +94,6 @@ public class ConditionalRuleGroupTest {
         // When
         rulesEngine.fire(rules, facts);
 
-        // Then
-        /*
-         * The composing rules should not be executed
-         * since the conditional rule evaluate to FALSE
-         */
-
-        // primaryRule should not be executed
-       /* assertThat(conditionalRule.isExecuted()).isFalse();
-        //Rule 1 should not be executed
-        assertThat(rule1.isExecuted()).isFalse();
-        //Rule 2 should not be executed
-        assertThat(rule2.isExecuted()).isFalse(); */
         assertExecutionStatus(false, false, false);    //replace
     }
 
@@ -117,18 +105,6 @@ public class ConditionalRuleGroupTest {
         // When
         rulesEngine.fire(rules, facts);
 
-        // Then
-        /*
-         * Selected composing rules should be executed
-         * since the conditional rule evaluates to TRUE
-         */
-
-        // primaryRule should be executed
-       /* assertThat(conditionalRule.isExecuted()).isTrue();
-        //Rule 1 should not be executed
-        assertThat(rule1.isExecuted()).isFalse();
-        //Rule 2 should be executed
-        assertThat(rule2.isExecuted()).isTrue();*/
         assertExecutionStatus(true, false, true);    //replace
     }
 
@@ -140,13 +116,6 @@ public class ConditionalRuleGroupTest {
         // When
         rulesEngine.fire(rules, facts);
 
-        // Then
-        // primaryRule should be executed
-       /* assertThat(conditionalRule.isExecuted()).isTrue();
-        //Rule 1 should be executed
-        assertThat(rule1.isExecuted()).isTrue();
-        // Rule 2 should not be executed
-        assertThat(rule2.isExecuted()).isFalse();*/
         assertExecutionStatus(true, true, false);   //replace
     }
 
