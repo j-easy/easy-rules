@@ -94,10 +94,7 @@ public class ActivationRuleGroup extends CompositeRule {
         super(name, description, priority);
         initializeRules();
     }
-   /* public ActivationRuleGroup(String name, String description, int priority) {
-        super(name, description, priority);
-        rules = new TreeSet<>(rules);
-    }*/
+
    private boolean selectRule(Facts facts) {
 
        for (Rule rule : rules) {
@@ -106,23 +103,13 @@ public class ActivationRuleGroup extends CompositeRule {
 
                selectedRule = rule;      //add for long conditional logic
                return true;
-
            }
-
        }
-
        return false;
-
    }
     @Override
     public boolean evaluate(Facts facts) {
-        /*for (Rule rule : rules) {
-            if (rule.evaluate(facts)) {
-                selectedRule = rule;
-                return true;
-            }
-        }
-        return false;*/
+
         return selectRule(facts);       //replace
     }
 

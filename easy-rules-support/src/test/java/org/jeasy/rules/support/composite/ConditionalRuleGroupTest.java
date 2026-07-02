@@ -68,6 +68,9 @@ public class ConditionalRuleGroupTest {
         rules.clear();
         actions.clear();
     }
+    private void fireRules() {
+        rulesEngine.fire(rules, facts);
+    }
     private void assertExecutionStatus(
             boolean conditionalExecuted,
             boolean rule1Executed,

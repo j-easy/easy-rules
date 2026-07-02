@@ -96,11 +96,7 @@ public class ConditionalRuleGroup extends CompositeRule {
         conditionalRule = getRuleWithHighestPriority();*/
         initializeEvaluation();    //replace
         if (conditionalRule.evaluate(facts)) {
-            /*for (Rule rule : rules) {
-                if (rule != conditionalRule && rule.evaluate(facts)) {
-                    successfulEvaluations.add(rule);
-                }
-            }*/
+
             collectSuccessfulRules(facts);   //replace
             return true;
         }
@@ -136,9 +132,7 @@ public class ConditionalRuleGroup extends CompositeRule {
     @Override
     public void execute(Facts facts) throws Exception {
         conditionalRule.execute(facts);
-        /*for (Rule rule : sort(successfulEvaluations)) {
-            rule.execute(facts);
-        }*/
+
     }
     private void executeSuccessfulRules(Facts facts) throws Exception {
 
@@ -159,22 +153,15 @@ public class ConditionalRuleGroup extends CompositeRule {
                     "Only one rule can have highest priority");
 
         }
-
     }
     private Rule getRuleWithHighestPriority() {
         List<Rule> copy = sort(rules);
-        // make sure we only have one rule with the highest priority
-        /*Rule highest = copy.get(0);
-        if (copy.size() > 1 && copy.get(1).getPriority() == highest.getPriority()) {
-           throw new IllegalArgumentException("Only one rule can have highest priority");
-        }*/
+
         validateHighestPriority(copy);     //replace
 
         return copy.get(0);
 
-
     }
-
     private List<Rule> sort(Set<Rule> rules) {
         return new ArrayList<>(new TreeSet<>(rules));
     }
