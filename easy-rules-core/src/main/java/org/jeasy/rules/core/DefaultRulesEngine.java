@@ -91,11 +91,7 @@ public final class DefaultRulesEngine extends AbstractRulesEngine {
         for (Rule rule : rules) {
             final String name = rule.getName();
             final int priority = rule.getPriority();
-           /* if (priority > parameters.getPriorityThreshold()) {
-                LOGGER.debug("Rule priority threshold ({}) exceeded at rule '{}' with priority={}, next rules will be skipped",
-                        parameters.getPriorityThreshold(), name, priority);
-                break;
-            }*/
+
             if (isPriorityThresholdExceeded(rule)) {
 
                 LOGGER.debug(
@@ -110,18 +106,6 @@ public final class DefaultRulesEngine extends AbstractRulesEngine {
                 LOGGER.debug("Rule '{}' has been skipped before being evaluated", name);
                 continue;
             }
-           /* boolean evaluationResult = false;
-            try {
-                evaluationResult = rule.evaluate(facts);
-            } catch (RuntimeException exception) {
-                LOGGER.error("Rule '" + name + "' evaluated with error", exception);
-                triggerListenersOnEvaluationError(rule, facts, exception);
-                // give the option to either skip next rules on evaluation error or continue by considering the evaluation error as false
-                if (parameters.isSkipOnFirstNonTriggeredRule()) {
-                    LOGGER.debug("Next rules will be skipped since parameter skipOnFirstNonTriggeredRule is set");
-                    break;
-                }
-            }*/
             boolean evaluationResult =
                     evaluateRule(rule, facts, name);    //new extract method
 

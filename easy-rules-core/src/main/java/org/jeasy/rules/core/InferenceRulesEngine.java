@@ -75,16 +75,6 @@ public final class InferenceRulesEngine extends AbstractRulesEngine {
     public void fire(Rules rules, Facts facts) {
         validateInputs(rules, facts);   // replace
         executeInference(rules, facts);
-        /*Set<Rule> selectedRules;
-        do {
-            LOGGER.debug("Selecting candidate rules based on the following facts: {}", facts);
-            selectedRules = selectCandidates(rules, facts);
-            if (!selectedRules.isEmpty()) {
-                delegate.fire(new Rules(selectedRules), facts);
-            } else {
-                LOGGER.debug("No candidate rules found for facts: {}", facts);
-            }
-        } while (!selectedRules.isEmpty());*/
 
     }
     private void executeInference(Rules rules, Facts facts) {
@@ -125,11 +115,9 @@ public final class InferenceRulesEngine extends AbstractRulesEngine {
         }
         return candidates;
     }
-
     @Override
     public Map<Rule, Boolean> check(Rules rules, Facts facts) {
-       /* Objects.requireNonNull(rules, "Rules must not be null");
-        Objects.requireNonNull(facts, "Facts must not be null");*/
+
         validateInputs(rules, facts);
         return delegate.check(rules, facts);
     }

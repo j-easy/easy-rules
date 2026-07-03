@@ -144,29 +144,21 @@ class RuleDefinitionValidator {
                 || Facts.class.isAssignableFrom(parameter.getType());
     }
     private boolean validParameters(final Method method) {
-
         Annotation[][] parameterAnnotations =
                 method.getParameterAnnotations();
-
         if (!hasOnlyFactAnnotations(parameterAnnotations)) {
             return false;
         }
-
         int nonAnnotatedCount =
                 countNonAnnotatedParameters(parameterAnnotations);
-
         if (nonAnnotatedCount > 1) {
             return false;
         }
-
         if (nonAnnotatedCount == 1) {
             return isValidNonAnnotatedParameter(method);
         }
-
         return true;
     }
-
-
     private Parameter getNotAnnotatedParameter(Method method) {
         Parameter[] parameters = method.getParameters();
         for (Parameter parameter : parameters) {

@@ -60,20 +60,6 @@ public abstract class AbstractRuleFactory {
     protected abstract Rule createSimpleRule(RuleDefinition ruleDefinition);
 
     protected Rule createCompositeRule(RuleDefinition ruleDefinition) {
-       /* if (ruleDefinition.getCondition() != null) {
-            LOGGER.warn(
-                    "Condition '{}' in composite rule '{}' of type {} will be ignored.",
-                    ruleDefinition.getCondition(),
-                    ruleDefinition.getName(),
-                    ruleDefinition.getCompositeRuleType());        //for removing long method
-
-       if (ruleDefinition.getActions() != null && !ruleDefinition.getActions().isEmpty()) {
-            LOGGER.warn(
-                    "Actions '{}' in composite rule '{}' of type {} will be ignored.",
-                    ruleDefinition.getActions(),
-                    ruleDefinition.getName(),
-                    ruleDefinition.getCompositeRuleType());
-        }*/
         validateCompositeRule(ruleDefinition);
         CompositeRule compositeRule;
         String name = ruleDefinition.getName();
@@ -91,13 +77,6 @@ public abstract class AbstractRuleFactory {
                 throw new IllegalArgumentException("Invalid composite rule type, must be one of " + ALLOWED_COMPOSITE_RULE_TYPES);
         }
         initializeCompositeRule(compositeRule, ruleDefinition);      //replaced
-        /*compositeRule.setDescription(ruleDefinition.getDescription());
-        compositeRule.setPriority(ruleDefinition.getPriority());*/
-
-       /* for (RuleDefinition composingRuleDefinition : ruleDefinition.getComposingRules()) {
-            compositeRule.addRule(createRule(composingRuleDefinition));
-        }*/
-
         addComposingRules(compositeRule, ruleDefinition);        //replace for extract method
         return compositeRule;
     }
