@@ -220,19 +220,6 @@ public class RuleProxy implements InvocationHandler {
         return this.toStringMethod;
     }
 
-   /* private Method getToStringMethod() {
-        if (this.toStringMethod == null) {
-            Method[] methods = getMethods();
-            for (Method method : methods) {
-                if ("toString".equals(method.getName())) {           // before refactoring method
-                    this.toStringMethod = method;
-                    return this.toStringMethod;
-                }
-            }
-        }
-        return this.toStringMethod;
-    } */
-
     private String toStringMethod() throws Exception {
         Method toStringMethod = getToStringMethod();
         if (toStringMethod != null) {
@@ -287,27 +274,6 @@ public class RuleProxy implements InvocationHandler {
 
         return priority;
     }
-    /*private int getRulePriority() throws Exception {
-        if (this.priority == null) {
-            int priority = Rule.DEFAULT_PRIORITY;
-
-            org.jeasy.rules.annotation.Rule rule = getRuleAnnotation();
-            if (rule.priority() != Rule.DEFAULT_PRIORITY) {
-                priority = rule.priority();
-            }
-
-            Method[] methods = getMethods();
-            for (Method method : methods) {
-                if (method.isAnnotationPresent(Priority.class)) {
-                    priority = (int) method.invoke(target);
-                    break;
-                }
-            }
-            this.priority = priority;
-        }
-        return this.priority;
-    }*/
-
     private Method getConditionMethod() {
         if (this.conditionMethod == null) {
             Method[] methods = getMethods();
@@ -341,19 +307,6 @@ public class RuleProxy implements InvocationHandler {
         }
         return this.compareToMethod;
     }
-    /* private Method getCompareToMethod() {
-        if (this.compareToMethod == null) {
-            Method[] methods = getMethods();
-            for (Method method : methods) {
-                if (method.getName().equals("compareTo")) {      // before refactoring method
-                    this.compareToMethod = method;
-                    return this.compareToMethod;
-                }
-            }
-        }
-        return this.compareToMethod;
-    }*/
-
     private Method[] getMethods() {
         if (this.methods == null) {
             this.methods = getTargetClass().getMethods();
@@ -401,18 +354,6 @@ public class RuleProxy implements InvocationHandler {
 
         return description;
     }
-    /*private String getRuleDescription() {
-        if (this.description == null) {
-            // Default description = "when " + conditionMethodName + " then " + comma separated actionMethodsNames
-            StringBuilder description = new StringBuilder();
-            appendConditionMethodName(description);
-            appendActionMethodsNames(description);
-            org.jeasy.rules.annotation.Rule rule = getRuleAnnotation();
-            this.description = rule.description().equals(Rule.DEFAULT_DESCRIPTION) ? description.toString() : rule.description();
-        }
-        return this.description;
-    }*/
-
     private void appendConditionMethodName(StringBuilder description) {
         Method method = getConditionMethod();
         if (method != null) {
