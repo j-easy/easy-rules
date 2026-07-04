@@ -205,16 +205,17 @@ public class RuleProxy implements InvocationHandler {
         result = 31 * result + priority;
         return result;
     }
-
+    private Method findMethodByName(String methodName) {
+        for (Method method : getMethods()) {
+            if (methodName.equals(method.getName())) {                // new added metheod for duplicate logic
+                return method;
+            }
+        }
+        return null;
+    }
     private Method getToStringMethod() {
         if (this.toStringMethod == null) {
-            Method[] methods = getMethods();
-            for (Method method : methods) {
-                if ("toString".equals(method.getName())) {
-                    this.toStringMethod = method;
-                    return this.toStringMethod;
-                }
-            }
+            this.toStringMethod = findMethodByName("toString");            //  modified metheod for duplicate logic
         }
         return this.toStringMethod;
     }
@@ -241,28 +242,38 @@ public class RuleProxy implements InvocationHandler {
             return name.compareTo(otherName);
         }
     }
-
-    private int getRulePriority() throws Exception {
-        if (this.priority == null) {
-            int priority = Rule.DEFAULT_PRIORITY;
-
-            org.jeasy.rules.annotation.Rule rule = getRuleAnnotation();
-            if (rule.priority() != Rule.DEFAULT_PRIORITY) {
-                priority = rule.priority();
-            }
-
-            Method[] methods = getMethods();
-            for (Method method : methods) {
-                if (method.isAnnotationPresent(Priority.class)) {
-                    priority = (int) method.invoke(target);
-                    break;
-                }
-            }
-            this.priority = priority;
-        }
-        return this.priority;
+    private int getPriorityFromAnnotation() {
+        org.jeasy.rules.annotation.Rule rule = getRuleAnnotation();
+        return rule.priority();
     }
+    private Integer getPriorityFromMethod() throws Exception {
+        for (Method method : getMethods()) {
+            if (method.isAnnotationPresent(Priority.class)) {
+                return (Integer) method.invoke(target);
+            }
+        }
+        return null;
+    }
+    private int getRulePriority() throws Exception {
+        if (priority == null) {
 
+            priority = Rule.DEFAULT_PRIORITY;
+
+            int annotationPriority = getPriorityFromAnnotation();
+
+            if (annotationPriority != Rule.DEFAULT_PRIORITY) {
+                priority = annotationPriority;
+            }
+
+            Integer methodPriority = getPriorityFromMethod();
+
+            if (methodPriority != null) {
+                priority = methodPriority;
+            }
+        }
+
+        return priority;
+    }
     private Method getConditionMethod() {
         if (this.conditionMethod == null) {
             Method[] methods = getMethods();
@@ -290,20 +301,12 @@ public class RuleProxy implements InvocationHandler {
         }
         return this.actionMethods;
     }
-
     private Method getCompareToMethod() {
         if (this.compareToMethod == null) {
-            Method[] methods = getMethods();
-            for (Method method : methods) {
-                if (method.getName().equals("compareTo")) {
-                    this.compareToMethod = method;
-                    return this.compareToMethod;
-                }
-            }
+            this.compareToMethod = findMethodByName("compareTo");          //  modified metheod for duplicate logic
         }
         return this.compareToMethod;
     }
-
     private Method[] getMethods() {
         if (this.methods == null) {
             this.methods = getTargetClass().getMethods();
@@ -325,19 +328,32 @@ public class RuleProxy implements InvocationHandler {
         }
         return this.name;
     }
+    private String buildDefaultDescription() {
 
-    private String getRuleDescription() {
-        if (this.description == null) {
-            // Default description = "when " + conditionMethodName + " then " + comma separated actionMethodsNames
-            StringBuilder description = new StringBuilder();
-            appendConditionMethodName(description);
-            appendActionMethodsNames(description);
-            org.jeasy.rules.annotation.Rule rule = getRuleAnnotation();
-            this.description = rule.description().equals(Rule.DEFAULT_DESCRIPTION) ? description.toString() : rule.description();
-        }
-        return this.description;
+        StringBuilder descriptionBuilder = new StringBuilder();
+
+        appendConditionMethodName(descriptionBuilder);
+
+        appendActionMethodsNames(descriptionBuilder);
+
+        return descriptionBuilder.toString();
     }
+    private String getRuleDescription() {
 
+        if (description == null) {
+
+            org.jeasy.rules.annotation.Rule rule = getRuleAnnotation();
+
+            String defaultDescription = buildDefaultDescription();
+
+            description =
+                    rule.description().equals(Rule.DEFAULT_DESCRIPTION)
+                            ? defaultDescription
+                            : rule.description();
+        }
+
+        return description;
+    }
     private void appendConditionMethodName(StringBuilder description) {
         Method method = getConditionMethod();
         if (method != null) {

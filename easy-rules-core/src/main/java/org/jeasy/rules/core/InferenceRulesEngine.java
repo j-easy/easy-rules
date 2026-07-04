@@ -73,20 +73,39 @@ public final class InferenceRulesEngine extends AbstractRulesEngine {
 
     @Override
     public void fire(Rules rules, Facts facts) {
-        Objects.requireNonNull(rules, "Rules must not be null");
-        Objects.requireNonNull(facts, "Facts must not be null");
-        Set<Rule> selectedRules;
-        do {
-            LOGGER.debug("Selecting candidate rules based on the following facts: {}", facts);
-            selectedRules = selectCandidates(rules, facts);
-            if (!selectedRules.isEmpty()) {
-                delegate.fire(new Rules(selectedRules), facts);
-            } else {
-                LOGGER.debug("No candidate rules found for facts: {}", facts);
-            }
-        } while (!selectedRules.isEmpty());
-    }
+        validateInputs(rules, facts);   // replace
+        executeInference(rules, facts);
 
+    }
+    private void executeInference(Rules rules, Facts facts) {
+
+        Set<Rule> selectedRules;                  //add for extract method
+
+        do {
+
+            LOGGER.debug("Selecting candidate rules based on the following facts: {}", facts);
+
+            selectedRules = selectCandidates(rules, facts);
+
+            fireSelectedRules(selectedRules, facts);
+
+        } while (!selectedRules.isEmpty());
+
+    }
+    private void fireSelectedRules(Set<Rule> selectedRules, Facts facts) {
+
+        if (selectedRules.isEmpty()) {                          // add method
+            LOGGER.debug("No candidate rules found for facts: {}", facts);
+            return;
+        }
+
+        delegate.fire(new Rules(selectedRules), facts);
+
+    }
+    private void validateInputs(Rules rules, Facts facts) {
+        Objects.requireNonNull(rules, "Rules must not be null");       //add method for repeated null check and duplicate code
+        Objects.requireNonNull(facts, "Facts must not be null");
+    }
     private Set<Rule> selectCandidates(Rules rules, Facts facts) {
         Set<Rule> candidates = new TreeSet<>();
         for (Rule rule : rules) {
@@ -96,11 +115,10 @@ public final class InferenceRulesEngine extends AbstractRulesEngine {
         }
         return candidates;
     }
-
     @Override
     public Map<Rule, Boolean> check(Rules rules, Facts facts) {
-        Objects.requireNonNull(rules, "Rules must not be null");
-        Objects.requireNonNull(facts, "Facts must not be null");
+
+        validateInputs(rules, facts);
         return delegate.check(rules, facts);
     }
 

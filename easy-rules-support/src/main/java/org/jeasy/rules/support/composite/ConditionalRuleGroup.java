@@ -92,19 +92,34 @@ public class ConditionalRuleGroup extends CompositeRule {
      */
     @Override
     public boolean evaluate(Facts facts) {
-        successfulEvaluations = new HashSet<>();
-        conditionalRule = getRuleWithHighestPriority();
+        /*successfulEvaluations = new HashSet<>();
+        conditionalRule = getRuleWithHighestPriority();*/
+        initializeEvaluation();    //replace
         if (conditionalRule.evaluate(facts)) {
-            for (Rule rule : rules) {
-                if (rule != conditionalRule && rule.evaluate(facts)) {
-                    successfulEvaluations.add(rule);
-                }
-            }
+
+            collectSuccessfulRules(facts);   //replace
             return true;
         }
         return false;
     }
+    private void initializeEvaluation() {
+        successfulEvaluations = new HashSet<>();       //add for extract method
+        conditionalRule = getRuleWithHighestPriority();
+    }
+    private void collectSuccessfulRules(Facts facts) {
 
+        for (Rule rule : rules) {
+
+            if (rule != conditionalRule &&             //add for extract method
+                    rule.evaluate(facts)) {
+
+                successfulEvaluations.add(rule);
+
+            }
+
+        }
+
+    }
     /**
      * When a conditional rule group is executed, all rules that evaluated to true
      * are performed in their natural order, but with the conditional rule 
@@ -117,21 +132,36 @@ public class ConditionalRuleGroup extends CompositeRule {
     @Override
     public void execute(Facts facts) throws Exception {
         conditionalRule.execute(facts);
-        for (Rule rule : sort(successfulEvaluations)) {
+
+    }
+    private void executeSuccessfulRules(Facts facts) throws Exception {
+
+        for (Rule rule : sort(successfulEvaluations)) {   //add method
+
             rule.execute(facts);
+
+        }
+        executeSuccessfulRules(facts);    //replace
+    }
+    private void validateHighestPriority(List<Rule> sortedRules) {
+
+        if (sortedRules.size() > 1 &&
+                sortedRules.get(0).getPriority()
+                        == sortedRules.get(1).getPriority()) {     // add for extract method
+
+            throw new IllegalArgumentException(
+                    "Only one rule can have highest priority");
+
         }
     }
-
     private Rule getRuleWithHighestPriority() {
         List<Rule> copy = sort(rules);
-        // make sure we only have one rule with the highest priority
-        Rule highest = copy.get(0);
-        if (copy.size() > 1 && copy.get(1).getPriority() == highest.getPriority()) {
-           throw new IllegalArgumentException("Only one rule can have highest priority");
-        }
-        return highest;
-    }
 
+        validateHighestPriority(copy);     //replace
+
+        return copy.get(0);
+
+    }
     private List<Rule> sort(Set<Rule> rules) {
         return new ArrayList<>(new TreeSet<>(rules));
     }
