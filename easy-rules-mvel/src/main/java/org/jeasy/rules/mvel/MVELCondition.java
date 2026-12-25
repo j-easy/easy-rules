@@ -29,6 +29,9 @@ import org.mvel2.MVEL;
 import org.mvel2.ParserContext;
 
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * This class is an implementation of {@link Condition} that uses
@@ -61,7 +64,21 @@ public class MVELCondition implements Condition {
 
     @Override
     public boolean evaluate(Facts facts) {
+        Map<String, Object> variables = facts.asMap();
+        Map<String, Object> initialVariables = new HashMap<>(variables);
         // MVEL.evalToBoolean does not accept compiled expressions..
-        return (boolean) MVEL.executeExpression(compiledExpression, facts.asMap());
+        boolean result = (boolean) MVEL.executeExpression(compiledExpression, variables);
+        persistAssignedVariables(facts, initialVariables, variables);
+        return result;
+    }
+
+    static void persistAssignedVariables(Facts facts, Map<String, Object> initialVariables, Map<String, Object> variables) {
+        for (Map.Entry<String, Object> entry : variables.entrySet()) {
+            String name = entry.getKey();
+            Object value = entry.getValue();
+            if (value != null && (!initialVariables.containsKey(name) || !Objects.equals(initialVariables.get(name), value))) {
+                facts.put(name, value);
+            }
+        }
     }
 }

@@ -31,6 +31,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * This class is an implementation of {@link Action} that uses
@@ -69,7 +71,10 @@ public class MVELAction implements Action {
     @Override
     public void execute(Facts facts) {
         try {
-            MVEL.executeExpression(compiledExpression, facts.asMap());
+            Map<String, Object> variables = facts.asMap();
+            Map<String, Object> initialVariables = new HashMap<>(variables);
+            MVEL.executeExpression(compiledExpression, variables);
+            MVELCondition.persistAssignedVariables(facts, initialVariables, variables);
         } catch (Exception e) {
             LOGGER.error("Unable to evaluate expression: '" + expression + "' on facts: " + facts, e);
             throw e;

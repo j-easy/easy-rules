@@ -27,6 +27,9 @@ import org.jeasy.rules.api.Facts;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Collections;
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MVELRuleTest {
@@ -50,6 +53,45 @@ public class MVELRuleTest {
 
         // then
         assertThat(evaluationResult).isTrue();
+    }
+
+    @Test
+    public void whenConditionAssignsVariable_thenItShouldBeVisibleInActions() throws Exception {
+        // given
+        MVELRule rule = new MVELRule()
+                .when("parameters = config.get('parameters'); parameters.isPresent();")
+                .then("person.setName(parameters.get());");
+        Facts facts = new Facts();
+        facts.put("config", Collections.singletonMap("parameters", Optional.of("bar")));
+        Person foo = new Person("foo", 20);
+        facts.put("person", foo);
+
+        // when
+        boolean evaluationResult = rule.evaluate(facts);
+        rule.execute(facts);
+
+        // then
+        assertThat(evaluationResult).isTrue();
+        assertThat(foo.getName()).isEqualTo("bar");
+    }
+
+    @Test
+    public void whenActionAssignsVariable_thenNextActionShouldSeeIt() throws Exception {
+        // given
+        MVELRule rule = new MVELRule()
+                .when("true")
+                .then("previousName = person.getName();")
+                .then("person.setName(previousName + '-updated');");
+        Person foo = new Person("foo", 20);
+        facts.put("person", foo);
+
+        // when
+        boolean evaluationResult = rule.evaluate(facts);
+        rule.execute(facts);
+
+        // then
+        assertThat(evaluationResult).isTrue();
+        assertThat(foo.getName()).isEqualTo("foo-updated");
     }
 
     @Test
